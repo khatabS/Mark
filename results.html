@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نتائجي | English Corner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1>📊 الاستعلام عن الدرجات</h1></header>
+<main>
+  <form id="f" class="card narrow">
+    <h2>أدخلي بياناتك</h2>
+    <label>الرقم الداخلي<input id="id" inputmode="numeric" autocomplete="off" required></label>
+    <label>رمز الدخول<input id="code" inputmode="numeric" autocomplete="off" required></label>
+    <button class="full" id="b">عرض</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div id="res" class="card narrow" hidden></div>
+  <div class="links"><a href="lessons.html">الدروس</a></div>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("f").onsubmit = async e => {
+  e.preventDefault(); $("err").textContent = ""; $("b").disabled = true;
+  try {
+    const r = await api("lookup", { id: $("id").value.trim(), code: $("code").value.trim() });
+    const res = $("res"); res.innerHTML = "";
+    res.append(el("h2", { textContent: r.name }), el("p", { className: "muted", textContent: r.grade + " - " + r.section }));
+    const t = el("table");
+    const row = (a, b, cls) => { const tr = t.insertRow(); if (cls) tr.className = cls; tr.insertCell().textContent = a; tr.insertCell().textContent = b; };
+    r.items.forEach(i => row(i.name, i.value === "" ? "—" : i.value));
+    row("المجموع", r.total === "" ? "—" : r.total, "tot"); row("النسبة", r.percent || "—", "tot"); row("التقدير", r.rating || "—", "tot");
+    row("أيام الغياب", r.abs); if (r.late) row("مرات التأخر", r.late);
+    res.append(t);
+    if (r.note) res.append(el("div", { className: "note inline" }, [el("b", { textContent: "ملاحظة المعلمة: " }), r.note]));
+    res.append(el("button", { className: "ghost full", textContent: "خروج", onclick: () => location.reload() }));
+    $("f").hidden = true; res.hidden = false;
+  } catch (err) { $("err").textContent = err.message; }
+  finally { $("b").disabled = false; }
+};
+</script>
+</body>
+</html>
