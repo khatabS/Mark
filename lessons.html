@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موقع معلمة اللغة الإنجليزية | English Corner</title>
+<style>
+  :root{--main:#1f6f78;--soft:#e8f4f5;--ink:#1d2b2e;--line:#d5e3e5;--accent:#e9a23b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f7fbfb;color:var(--ink);line-height:1.6}
+  header{background:var(--main);color:#fff;padding:28px 16px;text-align:center}
+  header h1{margin:0 0 4px;font-size:1.6rem}
+  header p{margin:0;opacity:.9}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .notice{background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.9rem}
+  .controls{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  input[type=search]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.95rem}
+  .chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+  .grid{display:grid;gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h3{margin:0 0 4px;font-size:1.05rem}
+  .meta{color:#5b7377;font-size:.85rem;margin-bottom:10px}
+  .tag{display:inline-block;background:var(--soft);color:var(--main);padding:2px 10px;border-radius:999px;font-size:.8rem;margin-inline-start:6px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button.b,a.b{border:0;border-radius:10px;padding:9px 16px;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .primary{background:var(--main);color:#fff}
+  .ghost{background:var(--soft);color:var(--main)}
+  .empty{text-align:center;color:#5b7377;padding:30px}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:10px;z-index:10}
+  #modal.show{display:flex}
+  .box{background:#fff;border-radius:14px;width:100%;max-width:900px;height:85vh;display:flex;flex-direction:column;overflow:hidden}
+  .box .top{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+  .box iframe{flex:1;border:0;width:100%}
+  footer{text-align:center;color:#5b7377;font-size:.85rem;padding:24px 12px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 English Corner</h1>
+  <p>دروس وأوراق عمل ومصادر اللغة الإنجليزية لطالباتنا</p>
+  <p style="margin-top:12px"><a href="results.html" style="color:#fff;border:1px solid #fff;border-radius:999px;padding:6px 14px;margin:0 4px;text-decoration:none;display:inline-block">📊 نتائجي</a><a href="index.html" style="color:#fff;border:1px solid #fff;border-radius:999px;padding:6px 14px;margin:0 4px;text-decoration:none;display:inline-block">🔐 دخول المعلمة</a></p>
+</header>
+
+<main>
+  <div id="notice" class="notice" hidden>
+    تعرض الصفحة محتوى تجريبيًا لأن الموقع غير مربوط بعد. ضعي رابط Apps Script في ملف config.js، ثم أضيفي الدروس من صفحة الإدارة.
+  </div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="ابحثي عن درس أو ورقة عمل... Search">
+    <div class="chips" id="grades"></div>
+    <div class="chips" id="types"></div>
+  </div>
+
+  <div class="grid" id="list"></div>
+</main>
+
+<div id="modal">
+  <div class="box">
+    <div class="top"><strong id="mtitle"></strong><button class="b ghost" onclick="closeModal()">إغلاق ✕</button></div>
+    <iframe id="frame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
+</div>
+
+<footer>© <span id="yr"></span> — جميع المواد لأغراض تعليمية</footer>
+
+<script src="config.js"></script>
+<script>
+/* ========= الإعدادات ========= */
+
+
+// أعمدة الجدول بالترتيب: grade | unit | title | type | link
+const SAMPLE = [
+  ["الصف الخامس","Unit 1","Greetings and Introductions","درس","https://drive.google.com/file/d/FILE_ID/view"],
+  ["الصف الخامس","Unit 1","Worksheet: My Family","ورقة عمل","https://drive.google.com/file/d/FILE_ID/view"],
+  ["الصف السادس","Unit 2","Listening: At School","استماع","https://drive.google.com/file/d/FILE_ID/view"],
+  ["الصف السادس","Unit 2","Quiz: Present Simple","اختبار","https://forms.gle/EXAMPLE"],
+  ["الصف السابع","Unit 3","Video: Daily Routines","فيديو","https://www.youtube.com/watch?v=VIDEO_ID"]
+];
+/* ============================= */
+
+const $ = id => document.getElementById(id);
+let rows = [], gradeSel = "الكل", typeSel = "الكل";
+$("yr").textContent = new Date().getFullYear();
+
+function parseCSV(t){
+  const out=[];let r=[],c="",q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){ if(ch=='"'){ if(t[i+1]=='"'){c+='"';i++} else q=false } else c+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==','){ r.push(c);c="" }
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&t[i+1]=='\n') i++; r.push(c);c="";out.push(r);r=[] }
+    else c+=ch;
+  }
+  if(c||r.length){r.push(c);out.push(r)}
+  return out;
+}
+
+function driveId(u){ const m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/); return m?m[1]:null }
+function ytId(u){ const m=u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/); return m?m[1]:null }
+
+function linksFor(url){
+  const d=driveId(url), y=ytId(url);
+  if(d) return {view:`https://drive.google.com/file/d/${d}/preview`, dl:`https://drive.google.com/uc?export=download&id=${d}`};
+  if(y) return {view:`https://www.youtube.com/embed/${y}`, dl:null};
+  return {view:null, open:url, dl:null};
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+function chips(el, items, cur, cb){
+  el.innerHTML="";
+  ["الكل",...items].forEach(v=>{
+    const b=document.createElement("button");
+    b.className="chip"+(v===cur?" on":"");
+    b.textContent=v;
+    b.onclick=()=>cb(v);
+    el.appendChild(b);
+  });
+}
+
+function render(){
+  const grades=[...new Set(rows.map(r=>r[0]))];
+  const types=[...new Set(rows.map(r=>r[3]))];
+  chips($("grades"),grades,gradeSel,v=>{gradeSel=v;render()});
+  chips($("types"),types,typeSel,v=>{typeSel=v;render()});
+  const q=$("q").value.trim().toLowerCase();
+  const f=rows.filter(r=>(gradeSel==="الكل"||r[0]===gradeSel)&&(typeSel==="الكل"||r[3]===typeSel)&&(!q||r.join(" ").toLowerCase().includes(q)));
+  const list=$("list");
+  if(!f.length){list.innerHTML='<div class="empty">لا توجد نتائج</div>';return}
+  list.innerHTML=f.map((r,i)=>{
+    const L=linksFor(r[4]);
+    const idx=rows.indexOf(r);
+    return `<div class="card">
+      <h3>${esc(r[2])}</h3>
+      <div class="meta">${esc(r[0])} · ${esc(r[1])} <span class="tag">${esc(r[3])}</span></div>
+      <div class="btns">
+        ${L.view?`<button class="b primary" onclick="openItem(${idx})">عرض</button>`:`<a class="b primary" href="${esc(L.open)}" target="_blank" rel="noopener">فتح</a>`}
+        ${L.dl?`<a class="b ghost" href="${esc(L.dl)}" target="_blank" rel="noopener">تحميل</a>`:""}
+      </div></div>`;
+  }).join("");
+}
+
+function openItem(i){
+  const r=rows[i], L=linksFor(r[4]);
+  $("mtitle").textContent=r[2];
+  $("frame").src=L.view;
+  $("modal").classList.add("show");
+}
+function closeModal(){ $("modal").classList.remove("show"); $("frame").src="about:blank" }
+$("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal() });
+$("q").addEventListener("input",render);
+
+async function init(){
+  if(!API_URL){ rows=SAMPLE; $("notice").hidden=false; render(); return }
+  try{
+    const r=await api("getLessons");
+    rows=r.lessons.map(l=>[l.grade,l.unit,l.title,l.type,l.link]);
+    if(!rows.length){ $("notice").hidden=false; $("notice").textContent="لم تُضف دروس بعد."; }
+  }catch(e){
+    rows=[]; $("notice").hidden=false; $("notice").textContent="تعذر تحميل الدروس، حاولي لاحقًا.";
+  }
+  render();
+}
+init();
+</script>
+</body>
+</html>
