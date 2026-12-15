@@ -1,0 +1,63 @@
+:root{--main:#1f6f78;--soft:#e8f4f5;--ink:#1d2b2e;--line:#d5e3e5;--bad:#b00020}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f7fbfb;color:var(--ink);line-height:1.6}
+header.top{background:var(--main);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:1.15rem}
+header.top .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.narrow{max-width:400px;margin:24px auto}
+h2{margin:0 0 10px;color:var(--main);font-size:1.15rem}
+label{display:block;font-size:.9rem;margin-top:10px;color:#4a6266}
+input,select{width:100%;padding:11px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
+button{font-family:inherit;font-size:.95rem;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--main);color:#fff}
+button.ghost{background:var(--soft);color:var(--main)}
+button.danger{background:#fde7e7;color:var(--bad)}
+button.light{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);padding:7px 12px}
+button:disabled{opacity:.6;cursor:wait}
+.full{width:100%;margin-top:16px}
+.err{color:var(--bad);margin-top:10px;min-height:1.2em;font-size:.95rem}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:10px 14px;font-size:.9rem}
+.links{text-align:center;margin-top:16px;font-size:.95rem}
+.links a{color:var(--main);margin:0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center;color:var(--ink)}
+.tile b{display:block;font-size:1.5rem;line-height:1.2;color:var(--main)}
+.tile.del b{color:var(--bad)}
+.tile:hover{border-color:var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.9rem;color:var(--ink)}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.wrap{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 8px;border-bottom:1px solid #e5eeef;text-align:center;font-size:.9rem;white-space:nowrap}
+th{background:var(--main);color:#fff;position:sticky;top:0;z-index:1}
+td input{width:72px;padding:6px;margin:0;text-align:center}
+td input.bad{border-color:var(--bad);background:#fff5f5}
+td input.saved{border-color:#2e8b57}
+td button{padding:5px 10px;font-size:.85rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+.modal.show{display:flex}
+.modal .card{width:100%;max-width:400px;max-height:90vh;overflow:auto}
+.row{display:flex;gap:8px;margin-top:16px}
+.row button{flex:1}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9;max-width:90%;text-align:center}
+.muted{color:#5b7377;font-size:.9rem}
+.tot td{background:var(--soft);font-weight:bold}
+h3.sec{margin:18px 0 8px;font-size:1rem;color:#4a6266}
+h3.sec:first-of-type{margin-top:4px}
+.modal .card.wide{max-width:720px}
+textarea{width:100%;padding:10px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;resize:vertical}
+.row{flex-wrap:wrap}
+.list{margin-top:10px;max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #eef3f4}
+.li:last-child{border-bottom:0}
+.li>span{flex:1;min-width:0}
+.li input{width:90px;margin:0;padding:7px}
+.li.att select{width:140px;margin:0;padding:7px}
+.li.att input{width:130px}
+.li button{padding:5px 10px;font-size:.85rem}
+.inline{margin-top:8px}
+td.note{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.warn{color:var(--bad);font-weight:bold}
+@media (max-width:520px){.li.att{flex-wrap:wrap}.li.att>span{flex-basis:100%}.li.att select,.li.att input{flex:1;width:auto}}
